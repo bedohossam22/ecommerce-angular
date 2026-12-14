@@ -8,6 +8,7 @@
 .desktop-nav { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 2.6vw, 38px); white-space: nowrap; }
 .desktop-nav button, .desktop-nav a { padding: 8px 0; border: 0; background: transparent; color: #41443d; cursor: pointer; font: inherit; font-size: 11px; text-decoration: none; }
 .desktop-nav button:hover, .desktop-nav a:hover { color: #8a9077; }
+.desktop-nav .offers-nav-link { color: #9a5945; font-weight: 600; }
 .header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 17px; }
 .search-box { display: flex; width: min(185px, 18vw); height: 36px; align-items: center; gap: 8px; padding: 0 9px; border-bottom: 1px solid #dfdfd8; color: #66695f; }
 .search-box > span { font-size: 21px; line-height: 1; }

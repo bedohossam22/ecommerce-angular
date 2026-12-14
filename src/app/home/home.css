@@ -167,6 +167,17 @@
 .benefit-strip small { margin-top: 4px; color: #8a8b83; font-size: 9px; }
 .rating-stars { color: #a78d50; font-size: 11px; letter-spacing: 2px; }
 
+.offers-banner { display: flex; align-items: center; justify-content: space-between; padding: 55px max(8vw, calc((100vw - 1200px) / 2)); background: #e9e9df; text-align: left; }
+.offers-banner-copy { max-width: 470px; }
+.offers-banner-copy h2 { margin: 15px 0 10px; }
+.offers-banner-copy > p:not(.eyebrow) { max-width: 390px; margin: 0; color: #65675f; font-size: 12px; line-height: 1.7; }
+.offers-cta { display: inline-flex; align-items: center; gap: 20px; margin-top: 20px; color: #30342d; font-size: 11px; font-weight: 600; text-decoration: none; }
+.offers-cta span { font-size: 17px; }
+.offers-banner-note { position: relative; display: flex; width: 140px; height: 140px; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; transform: rotate(8deg); border: 1px solid #939a7e; border-radius: 50%; background: #f4f4ef; color: #41483a; }
+.offers-banner-note > span { font-family: Georgia, 'Times New Roman', serif; font-size: 42px; letter-spacing: -0.08em; line-height: 1; }
+.offers-banner-note small { margin-top: 5px; font-size: 8px; letter-spacing: 0.12em; line-height: 1.4; text-align: center; }
+.offers-banner-note i { position: absolute; right: 24px; bottom: 23px; color: #9a5945; font-size: 15px; font-style: normal; }
+
 .collection-section { max-width: 1320px; margin: auto; padding: 91px 34px 100px; }
 .collection-heading, .products-heading { display: flex; align-items: end; justify-content: space-between; }
 .collection-heading h2, .products-heading h2 { margin: 12px 0 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(32px, 4vw, 47px); font-weight: 400; letter-spacing: -0.045em; }
@@ -201,6 +212,7 @@
 .product-image-wrap > img { display: block; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transition: transform 450ms cubic-bezier(.2,.7,.2,1); }
 .product-card:hover .product-image-wrap > img { transform: scale(1.035); }
 .product-badge { position: absolute; top: 12px; left: 12px; padding: 7px 8px; background: #f6f5f0; color: #52574b; font-size: 8px; letter-spacing: 0.08em; }
+.offer-product-badge { background: #8b5140; color: #fff; }
 .favorite-button { position: absolute; top: 10px; right: 11px; display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: 50%; background: rgb(255 255 255 / 86%); color: #42463d; cursor: pointer; font-size: 18px; }
 .favorite-button.is-favorite { color: #a35746; }
 .quick-add { position: absolute; right: 10px; bottom: 10px; left: 10px; display: flex; min-height: 40px; align-items: center; justify-content: space-between; padding: 0 13px; transform: translateY(60px); border: 0; background: rgb(255 255 255 / 96%); color: #30342d; cursor: pointer; font: inherit; font-size: 10px; transition: transform 180ms ease; }
@@ -256,6 +268,11 @@
 	.benefit-icon { font-size: 18px; }
 	.benefit-strip strong { font-size: 10px; }
 	.benefit-strip small { font-size: 8px; }
+	.offers-banner { padding: 42px 22px; }
+	.offers-banner-copy { max-width: 70%; }
+	.offers-banner-note { width: 78px; height: 78px; }
+	.offers-banner-note > span { font-size: 27px; }
+	.offers-banner-note small { font-size: 6px; }
 	.collection-section { padding: 64px 17px 68px; }
 	.collection-heading { display: block; }
 	.collection-heading h2, .products-heading h2 { font-size: 35px; }

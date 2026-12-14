@@ -24,11 +24,13 @@ export class Home {
     const activeCategory = this.category();
     const department = this.activeDepartment();
     const matching = productCatalog.filter((product) => {
-      const matchesCategory = activeCategory === 'All' || product.category === activeCategory;
+      const matchesOffer = activeCategory !== 'Offers' || product.discountPercent >= 50;
+      const matchesCategory =
+        activeCategory === 'All' || activeCategory === 'Offers' || product.category === activeCategory;
       const matchesDepartment = department === 'All' || product.department === department;
       const matchesSearch = !search ||
         `${product.title} ${product.brand} ${product.department} ${product.category}`.toLowerCase().includes(search);
-      return matchesCategory && matchesDepartment && matchesSearch;
+      return matchesOffer && matchesCategory && matchesDepartment && matchesSearch;
     });
 
     if (this.sortOrder() === 'price-low') return matching.sort((a, b) => a.price - b.price);
