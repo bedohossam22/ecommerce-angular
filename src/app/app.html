@@ -20,7 +20,7 @@
             <input type="search" placeholder="Search pieces" [value]="searchTerm()" (input)="onSearch($event)" aria-label="Search products" />
             <kbd>/</kbd>
         </label>
-        <button class="icon-button account-button" type="button" aria-label="Your account">♙</button>
+        <button class="icon-button account-button" type="button" aria-label="Your account" (click)="openProfile()">&#9823;</button>
         <button class="icon-button bag-button" type="button" aria-label="Open shopping bag" (click)="cartOpen.set(true)">
             <span aria-hidden="true">♧</span>
             <span class="bag-label">Bag</span>
@@ -38,6 +38,15 @@
     />
 </main>
 
+<section class="profile-section" id="profile" aria-labelledby="profile-title">
+    <div class="profile-heading"><p class="eyebrow">YOUR ATELIER ACCOUNT</p><h1 id="profile-title">My profile<span>.</span></h1><p>Keep your account details and shopping essentials in one place.</p></div>
+    <div class="profile-grid">
+        <article class="profile-card"><span class="profile-card-icon" aria-hidden="true">&#8635;</span><div><h2>Order history</h2><p>Your past purchases will appear here once you place an order.</p></div><span class="profile-card-note">No orders yet</span></article>
+        <article class="profile-card"><span class="profile-card-icon" aria-hidden="true">&#9825;</span><div><h2>Saved pieces</h2><p>Keep track of the pieces you love and come back to them anytime.</p></div><a href="#shop">Browse the collection <span aria-hidden="true">&#8594;</span></a></article>
+        <article class="profile-card"><span class="profile-card-icon" aria-hidden="true">&#8962;</span><div><h2>Addresses</h2><p>Your delivery addresses will be ready to manage here.</p></div><span class="profile-card-note">No addresses saved</span></article>
+        <article class="profile-card"><span class="profile-card-icon" aria-hidden="true">&#9719;</span><div><h2>Personal details</h2><p>Sign in to view and update your account information.</p></div><span class="profile-card-note">Sign-in coming soon</span></article>
+    </div>
+</section>
 <footer class="site-footer" id="story">
     <div class="footer-main">
         <div class="footer-brand">

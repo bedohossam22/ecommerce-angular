@@ -18,6 +18,10 @@ export class App {
   protected readonly cartOpen = signal(false);
   protected readonly toastMessage = signal('');
 
+  protected openProfile(): void {
+    document.getElementById('profile')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
   protected onSearch(event: Event): void {
     this.searchTerm.set((event.target as HTMLInputElement).value);
   }
