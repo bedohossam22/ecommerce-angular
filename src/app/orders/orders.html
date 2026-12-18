@@ -1,0 +1,137 @@
+<section class="profile-section" aria-labelledby="profile-title">
+  <div class="profile-heading">
+    <p class="eyebrow">YOUR ATELIER ACCOUNT</p>
+    <h1 id="profile-title">My account<span>.</span></h1>
+    <p>Sign in to see your order history, or create an account to keep your purchases together.</p>
+  </div>
+
+  @if (checkingSession()) {
+    <p class="account-feedback" role="status">Checking your account…</p>
+  } @else if (auth.user(); as user) {
+    <div class="account-welcome">
+      <div>
+        <p class="eyebrow">SIGNED IN AS</p>
+        <h2>{{ user.name }}</h2>
+        <p>{{ user.email }}</p>
+      </div>
+      <button class="text-button" type="button" [disabled]="busy()" (click)="signOut()">Sign out</button>
+    </div>
+
+    @if (authError()) {
+      <p class="account-error" role="alert">{{ authError() }}</p>
+    }
+
+    <section class="orders-panel" aria-labelledby="orders-title">
+      <div class="orders-panel-heading">
+        <div>
+          <p class="eyebrow">YOUR PURCHASES</p>
+          <h2 id="orders-title">My orders</h2>
+        </div>
+        <span>{{ orderStore.orders().length }} {{ orderStore.orders().length === 1 ? 'order' : 'orders' }}</span>
+      </div>
+
+      @if (orderStore.loading()) {
+        <p class="account-feedback" role="status">Loading your orders…</p>
+      } @else if (ordersError()) {
+        <p class="account-error" role="alert">{{ ordersError() }}</p>
+      } @else if (orderStore.orders().length === 0) {
+        <div class="empty-orders">
+          <span aria-hidden="true">↗</span>
+          <h3>Your order history starts here.</h3>
+          <p>Once you place an order, you’ll find its details here.</p>
+          <a href="#shop">Explore the collection <span aria-hidden="true">→</span></a>
+        </div>
+      } @else {
+        <div class="orders-list">
+          @for (order of orderStore.orders(); track order.id) {
+            <article class="order-card">
+              <header class="order-card-header">
+                <div>
+                  <p class="order-number">ORDER {{ order.id.slice(0, 8).toUpperCase() }}</p>
+                  <time>{{ order.createdAt | date:'mediumDate' }}</time>
+                </div>
+                <span class="order-status">{{ order.status }}</span>
+              </header>
+              <div class="order-items">
+                @for (item of order.items; track item.productId) {
+                  <div class="order-item">
+                    <img [src]="item.imageUrl" [alt]="item.title" />
+                    <div class="order-item-info">
+                      <p class="order-brand">{{ item.brand }}</p>
+                      <h3>{{ item.title }}</h3>
+                      <p>{{ item.color }} · {{ item.department }} · Qty {{ item.quantity }}</p>
+                    </div>
+                    <strong>{{ item.price * item.quantity | currency:'USD':'symbol':'1.2-2' }}</strong>
+                  </div>
+                }
+              </div>
+              <footer class="order-card-footer">
+                <span>Subtotal</span>
+                <strong>{{ order.subtotal | currency:'USD':'symbol':'1.2-2' }}</strong>
+              </footer>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <div class="profile-grid">
+      <article class="profile-card">
+        <span class="profile-card-icon" aria-hidden="true">&#9825;</span>
+        <div><h2>Saved pieces</h2><p>Keep track of the pieces you love and come back to them anytime.</p></div>
+        <a href="#shop">Browse the collection <span aria-hidden="true">&#8594;</span></a>
+      </article>
+      <article class="profile-card">
+        <span class="profile-card-icon" aria-hidden="true">&#8962;</span>
+        <div><h2>Addresses</h2><p>Delivery address management will be available soon.</p></div>
+        <span class="profile-card-note">No addresses saved</span>
+      </article>
+    </div>
+  } @else {
+    <div class="account-panel">
+      <div class="auth-switch" role="tablist" aria-label="Account access">
+        <button type="button" role="tab" [attr.aria-selected]="mode() === 'login'" [class.active]="mode() === 'login'" (click)="switchMode('login')">Sign in</button>
+        <button type="button" role="tab" [attr.aria-selected]="mode() === 'signup'" [class.active]="mode() === 'signup'" (click)="switchMode('signup')">Create account</button>
+      </div>
+
+      @if (pageError()) {
+        <p class="account-error" role="alert">{{ pageError() }}</p>
+      }
+      @if (authError()) {
+        <p class="account-error" role="alert">{{ authError() }}</p>
+      }
+
+      <form class="account-form" (submit)="submitAuth($event)">
+        @if (mode() === 'signup') {
+          <label>
+            <span>Your name</span>
+            <input name="name" type="text" autocomplete="name" maxlength="80" required />
+          </label>
+        }
+        <label>
+          <span>Email address</span>
+          <input name="email" type="email" autocomplete="email" maxlength="254" required />
+        </label>
+        <label>
+          <span>Password</span>
+          <input name="password" type="password" [attr.autocomplete]="mode() === 'signup' ? 'new-password' : 'current-password'" minlength="10" maxlength="128" required />
+          @if (mode() === 'signup') {
+            <small>Use at least 10 characters.</small>
+          }
+        </label>
+        <button class="dark-button" type="submit" [disabled]="busy()">
+          @if (busy()) { Please wait… } @else if (mode() === 'signup') { Create account } @else { Sign in }
+        </button>
+      </form>
+
+      <p class="auth-switch-copy">
+        @if (mode() === 'login') {
+          New to Atelier? <button type="button" (click)="switchMode('signup')">Create an account</button>
+        } @else {
+          Already have an account? <button type="button" (click)="switchMode('login')">Sign in</button>
+        }
+      </p>
+      <p class="account-security-note">Your password is securely hashed and never stored as plain text.</p>
+    </div>
+  }
+</section>

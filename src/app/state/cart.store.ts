@@ -39,6 +39,10 @@ export class CartStore {
     this.updateItems((items) => items.filter((item) => item.product.id !== productId));
   }
 
+  clear(): void {
+    this.updateItems(() => []);
+  }
+
   private updateItems(update: (items: CartItem[]) => CartItem[]): void {
     const items = update(this.itemsState());
     this.itemsState.set(items);

@@ -4,13 +4,22 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 ## Development server
 
-To start a local development server, run:
+Install dependencies, then run the API and Angular app in separate terminals:
 
 ```bash
-ng serve
+npm install
+npm run start:api
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+```bash
+npm start
+```
+
+Open `http://localhost:4200/`. Angular proxies `/api` requests to the API at `http://localhost:3000`. The API creates its SQLite database at `server/data/atelier.sqlite`; set `DATABASE_PATH` to use another file.
+
+Customers can create an account or sign in from **My account**. Sessions use an HttpOnly, SameSite cookie; passwords are salted and hashed with scrypt. Signed-in customers can place orders from the shopping bag and see only their own order history. Order prices are calculated from the server's product catalog data, not from client-submitted prices.
+
+This is a starter implementation: checkout records an order and subtotal only. It does not collect shipping details, process payments, or manage fulfillment. Deploy behind HTTPS and configure production operations, backups, and monitoring before using it for real customer orders.
 
 ## Code scaffolding
 

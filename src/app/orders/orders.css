@@ -1,0 +1,74 @@
+:host { display: block; }
+.profile-section { max-width: 1320px; margin: auto; padding: 75px 34px 82px; }
+.profile-heading { max-width: 620px; margin-bottom: 30px; }
+.eyebrow { margin: 0; color: #888d78; font-size: 9px; font-weight: 600; letter-spacing: .12em; }
+.profile-heading h1 { margin: 12px 0 8px; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(36px, 4vw, 48px); font-weight: 400; letter-spacing: -.045em; }
+.profile-heading h1 span { color: #939a7e; }
+.profile-heading > p:last-child { margin: 0; color: #777a71; font-size: 12px; line-height: 1.7; }
+.account-panel { width: min(100%, 440px); padding: 25px; border: 1px solid #e8e7e1; }
+.auth-switch { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 22px; border-bottom: 1px solid #e8e7e1; }
+.auth-switch button { padding: 12px 8px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #777a71; cursor: pointer; font-size: 11px; }
+.auth-switch button.active { border-bottom-color: #68705d; color: #34392f; }
+.account-form { display: grid; gap: 16px; }
+.account-form label { display: grid; gap: 7px; color: #565a50; font-size: 10px; }
+.account-form input { width: 100%; height: 39px; padding: 0 11px; border: 1px solid #e5e5de; border-radius: 0; background: #fff; color: #353830; font-size: 12px; }
+.account-form label small { color: #92948b; font-size: 9px; }
+.account-form .dark-button { width: 100%; margin-top: 4px; }
+.dark-button { display: inline-flex; min-height: 43px; align-items: center; justify-content: center; gap: 12px; padding: 0 20px; border: 0; background: #30382d; color: #fff; cursor: pointer; font: inherit; font-size: 10px; }
+.dark-button:disabled { cursor: wait; opacity: .65; }
+.auth-switch-copy { margin: 19px 0 0; color: #777a71; font-size: 10px; text-align: center; }
+.auth-switch-copy button, .text-button { padding: 0; border: 0; background: transparent; color: #59614f; cursor: pointer; font: inherit; text-decoration: underline; }
+.account-security-note { margin: 17px 0 0; color: #96988f; font-size: 9px; line-height: 1.6; text-align: center; }
+.account-error { margin: 0 0 16px; padding: 11px 13px; border: 1px solid #ead3cc; background: #fcf6f3; color: #8a4335; font-size: 10px; line-height: 1.6; }
+.account-feedback { color: #777a71; font-size: 11px; }
+.account-welcome { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px; border: 1px solid #e8e7e1; }
+.account-welcome h2 { margin: 7px 0 4px; font-family: Georgia, 'Times New Roman', serif; font-size: 24px; font-weight: 400; }
+.account-welcome > div > p:last-child { margin: 0; color: #85867e; font-size: 10px; }
+.text-button { font-size: 10px; }
+.text-button:disabled { cursor: wait; opacity: .6; }
+.orders-panel { margin-top: 24px; border: 1px solid #e8e7e1; }
+.orders-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 21px 23px; border-bottom: 1px solid #e8e7e1; }
+.orders-panel-heading h2 { margin: 6px 0 0; font-family: Georgia, 'Times New Roman', serif; font-size: 23px; font-weight: 400; }
+.orders-panel-heading > span { color: #85867e; font-size: 10px; }
+.empty-orders { display: flex; min-height: 245px; flex-direction: column; align-items: center; justify-content: center; padding: 28px 16px; text-align: center; }
+.empty-orders > span { color: #929982; font-size: 28px; }
+.empty-orders h3 { margin: 12px 0 7px; font-family: Georgia, 'Times New Roman', serif; font-size: 19px; font-weight: 400; }
+.empty-orders p { margin: 0 0 17px; color: #83857b; font-size: 10px; }
+.empty-orders a { color: #59614f; font-size: 10px; text-decoration: none; }
+.empty-orders a span { padding-left: 5px; }
+.orders-list { padding: 0 23px; }
+.order-card { padding: 21px 0; border-bottom: 1px solid #edede8; }
+.order-card:last-child { border-bottom: 0; }
+.order-card-header, .order-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.order-number { margin: 0 0 5px; color: #51564b; font-size: 9px; font-weight: 600; letter-spacing: .07em; }
+.order-card-header time { color: #888a82; font-size: 9px; }
+.order-status { padding: 6px 10px; border-radius: 20px; background: #edf0e8; color: #59614f; font-size: 9px; text-transform: capitalize; }
+.order-items { margin: 13px 0; }
+.order-item { display: grid; grid-template-columns: 55px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; }
+.order-item img { width: 55px; height: 68px; object-fit: cover; background: #f1f0eb; }
+.order-item-info { min-width: 0; }
+.order-brand { margin: 0 0 4px; color: #55594f; font-size: 9px; font-weight: 600; }
+.order-item-info h3 { margin: 0; color: #676a61; font-size: 10px; font-weight: 400; line-height: 1.5; }
+.order-item-info > p:last-child { margin: 5px 0 0; color: #92948b; font-size: 9px; text-transform: capitalize; }
+.order-item > strong { color: #40443c; font-size: 10px; white-space: nowrap; }
+.order-card-footer { padding-top: 13px; border-top: 1px solid #edede8; color: #62665d; font-size: 10px; }
+.order-card-footer strong { color: #34392f; font-size: 12px; }
+.profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+.profile-card { display: grid; min-height: 125px; grid-template-columns: 32px 1fr; align-content: start; gap: 14px; padding: 22px; border: 1px solid #e8e7e1; }
+.profile-card-icon { color: #858b77; font-size: 23px; }
+.profile-card h2 { margin: 2px 0 7px; font-family: Georgia, 'Times New Roman', serif; font-size: 20px; font-weight: 400; }
+.profile-card p { margin: 0; color: #85867e; font-size: 11px; line-height: 1.7; }
+.profile-card-note, .profile-card a { grid-column: 2; margin-top: 3px; color: #68705d; font-size: 10px; }
+.profile-card a { text-decoration: none; }
+.profile-card a span { padding-left: 6px; }
+@media (max-width: 600px) {
+  .profile-section { padding: 55px 17px 60px; }
+  .account-panel { padding: 19px; }
+  .account-welcome { padding: 17px; }
+  .orders-panel-heading { padding: 17px; }
+  .orders-list { padding: 0 15px; }
+  .order-item { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 9px; }
+  .order-item img { width: 48px; height: 62px; }
+  .profile-grid { grid-template-columns: 1fr; gap: 10px; }
+  .profile-card { min-height: 120px; padding: 18px; }
+}
