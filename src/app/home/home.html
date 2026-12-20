@@ -62,7 +62,7 @@
                     <div class="product-image-wrap">
                         <img [src]="product.imageUrl" [alt]="product.title" loading="lazy" />
                         @if (category() === 'Offers') { <span class="product-badge offer-product-badge">{{ product.discountPercent }}% OFF</span> } @else if (index < 3) { <span class="product-badge">JUST LANDED</span> }
-                        <button class="favorite-button" type="button" [class.is-favorite]="favorites().has(product.id)" [attr.aria-label]="favorites().has(product.id) ? 'Remove from saved items' : 'Save item'" [attr.aria-pressed]="favorites().has(product.id)" (click)="toggleFavorite(product.id)">{{ favorites().has(product.id) ? '♥' : '♡' }}</button>
+                        <button class="favorite-button" type="button" [class.is-favorite]="wishlist.isSaved(product.id)" [attr.aria-label]="wishlist.isSaved(product.id) ? 'Remove from saved items' : 'Save item'" [attr.aria-pressed]="wishlist.isSaved(product.id)" (click)="toggleFavorite(product.id)">{{ wishlist.isSaved(product.id) ? '♥' : '♡' }}</button>
                         <button class="quick-add" type="button" (click)="addProduct.emit(product)">Add to bag <span>+</span></button>
                     </div>
                     <div class="product-details"><div class="product-brand-row"><span class="product-brand">{{ product.brand }}</span><span class="product-color"><i [style.background-color]="product.color || '#c9c4bb'"></i>{{ product.color || 'Natural' }}</span></div><h3>{{ product.title }}</h3><div class="product-price"><strong>{{ product.price | currency:'USD':'symbol':'1.0-0' }}</strong><del>{{ product.originalPrice | currency:'USD':'symbol':'1.0-0' }}</del><span>{{ product.discountPercent }}% off</span></div></div>

@@ -16,6 +16,8 @@
 .search-box input::placeholder { color: #9a9b94; }
 .search-box kbd { padding: 2px 5px; border: 1px solid #e8e7e1; color: #9a9b94; font: inherit; font-size: 9px; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 0; border: 0; background: transparent; color: #33372f; cursor: pointer; font: inherit; font-size: 16px; }
+.wishlist-button { gap: 4px; }
+.wishlist-count { display: grid; min-width: 18px; height: 18px; place-items: center; border-radius: 50%; background: #f2f3ed; color: #3f453a; font-size: 9px; }
 .bag-button { font-size: 12px; }
 .bag-button > span:first-child { font-size: 18px; }
 .bag-count { display: grid; min-width: 19px; height: 19px; place-items: center; border-radius: 50%; background: #eceee7; color: #3f453a; font-size: 9px; }

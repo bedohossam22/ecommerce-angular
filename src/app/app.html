@@ -21,6 +21,10 @@
             <kbd>/</kbd>
         </label>
         <button class="icon-button account-button" type="button" aria-label="Your account" (click)="openProfile()">&#9823;</button>
+        <button class="icon-button wishlist-button" type="button" aria-label="View wishlist" (click)="openWishlist()">
+            <span aria-hidden="true">&#9825;</span>
+            <span class="wishlist-count">{{ wishlist.count() }}</span>
+        </button>
         <button class="icon-button bag-button" type="button" aria-label="Open shopping bag" (click)="cartOpen.set(true)">
             <span aria-hidden="true">♧</span>
             <span class="bag-label">Bag</span>
@@ -38,6 +42,7 @@
     />
 </main>
 
+<app-wishlist id="wishlist" (addProduct)="addToCart($event)" />
 <app-orders id="profile" />
 <footer class="site-footer" id="story">
     <div class="footer-main">

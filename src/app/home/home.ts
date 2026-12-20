@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { productCatalog } from '../data/product-catalog';
 import { Product } from '../Models/product';
+import { WishlistStore } from '../state/wishlist.store';
 
 @Component({
   selector: 'app-home',
@@ -17,7 +18,7 @@ export class Home {
   readonly addProduct = output<Product>();
   protected readonly activeDepartment = signal('All');
   protected readonly sortOrder = signal('featured');
-  protected readonly favorites = signal<Set<string>>(new Set());
+  protected readonly wishlist = inject(WishlistStore);
 
   protected readonly visibleProducts = computed(() => {
     const search = this.searchTerm().trim().toLowerCase();
@@ -44,11 +45,6 @@ export class Home {
   }
 
   protected toggleFavorite(productId: string): void {
-    this.favorites.update((current) => {
-      const next = new Set(current);
-      if (next.has(productId)) next.delete(productId);
-      else next.add(productId);
-      return next;
-    });
+    this.wishlist.toggle(productId);
   }
 }

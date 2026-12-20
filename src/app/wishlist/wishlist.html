@@ -1,0 +1,45 @@
+<section class="wishlist-section" aria-labelledby="wishlist-title">
+  <div class="wishlist-heading">
+    <div>
+      <p class="eyebrow">YOUR LITTLE COLLECTION</p>
+      <h2 id="wishlist-title">Saved pieces<span>.</span></h2>
+    </div>
+    <p>{{ wishlist.count() }} {{ wishlist.count() === 1 ? 'piece' : 'pieces' }} saved for later</p>
+  </div>
+
+  @if (wishlist.products().length > 0) {
+    <div class="wishlist-grid">
+      @for (product of wishlist.products(); track product.id) {
+        <article class="wishlist-card">
+          <div class="wishlist-image">
+            <img [src]="product.imageUrl" [alt]="product.title" loading="lazy" />
+            <button
+              class="remove-button"
+              type="button"
+              [attr.aria-label]="'Remove ' + product.title + ' from wishlist'"
+              (click)="wishlist.remove(product.id)"
+            >&#10005;</button>
+          </div>
+          <div class="wishlist-details">
+            <p class="wishlist-brand">{{ product.brand }}</p>
+            <h3>{{ product.title }}</h3>
+            <div class="wishlist-price">
+              <strong>{{ product.price | currency:'USD':'symbol':'1.0-0' }}</strong>
+              <del>{{ product.originalPrice | currency:'USD':'symbol':'1.0-0' }}</del>
+            </div>
+            <button class="add-to-bag" type="button" (click)="addProduct.emit(product)">
+              Add to bag <span aria-hidden="true">+</span>
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="wishlist-empty">
+      <span aria-hidden="true">&#9825;</span>
+      <h3>Your favorites will feel at home here.</h3>
+      <p>Tap the heart on anything you love and save it for another day.</p>
+      <a href="#shop">Explore the collection <span aria-hidden="true">&#8594;</span></a>
+    </div>
+  }
+</section>

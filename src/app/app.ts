@@ -7,10 +7,12 @@ import { Orders } from './orders/orders';
 import { AuthService } from './state/auth.service';
 import { CartStore } from './state/cart.store';
 import { OrdersService } from './state/orders.service';
+import { WishlistStore } from './state/wishlist.store';
+import { Wishlist } from './wishlist/wishlist';
 
 @Component({
   selector: 'app-root',
-  imports: [Home, Orders, CurrencyPipe],
+  imports: [Home, Orders, Wishlist, CurrencyPipe],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,6 +20,7 @@ import { OrdersService } from './state/orders.service';
 export class App {
   protected readonly cart = inject(CartStore);
   protected readonly auth = inject(AuthService);
+  protected readonly wishlist = inject(WishlistStore);
   private readonly orderStore = inject(OrdersService);
   protected readonly searchTerm = signal('');
   protected readonly selectedCategory = signal('All');
@@ -27,6 +30,10 @@ export class App {
 
   protected openProfile(): void {
     document.getElementById('profile')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  protected openWishlist(): void {
+    document.getElementById('wishlist')?.scrollIntoView({ behavior: 'smooth' });
   }
 
   protected onSearch(event: Event): void {
