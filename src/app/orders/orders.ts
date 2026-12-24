@@ -41,12 +41,28 @@ export class Orders implements OnInit {
       } else {
         await this.auth.signIn(email, password);
       }
-      await this.orderStore.load();
       form.reset();
     } catch (error) {
       this.authError.set(this.messageFor(error, 'We could not complete your request.'));
+      this.busy.set(false);
+      return;
+    }
+
+    try {
+      await this.orderStore.load();
+    } catch (error) {
+      this.ordersError.set(this.messageFor(error, 'We could not load your orders. Please try again.'));
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  protected async refreshOrders(): Promise<void> {
+    this.ordersError.set('');
+    try {
+      await this.orderStore.load();
+    } catch (error) {
+      this.ordersError.set(this.messageFor(error, 'We could not load your orders. Please try again.'));
     }
   }
 
@@ -74,12 +90,13 @@ export class Orders implements OnInit {
       await this.auth.restoreSession();
       if (this.auth.user()) await this.orderStore.load();
     } catch (error) {
-      const message = this.messageFor(
-        error,
-        'The account service is unavailable. Please try again shortly.',
-      );
-      if (this.auth.user()) this.ordersError.set(message);
-      else this.pageError.set(message);
+      if (this.auth.user()) {
+        this.ordersError.set(this.messageFor(error, 'We could not load your orders. Please try again.'));
+      } else {
+        this.pageError.set(
+          this.messageFor(error, 'The account service is unavailable. Please try again shortly.'),
+        );
+      }
     } finally {
       this.checkingSession.set(false);
     }

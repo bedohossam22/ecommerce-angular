@@ -25,15 +25,23 @@
       <div class="orders-panel-heading">
         <div>
           <p class="eyebrow">YOUR PURCHASES</p>
-          <h2 id="orders-title">My orders</h2>
+          <h2 id="orders-title">Order history</h2>
         </div>
-        <span>{{ orderStore.orders().length }} {{ orderStore.orders().length === 1 ? 'order' : 'orders' }}</span>
+        <div class="orders-panel-actions">
+          <span>{{ orderStore.orders().length }} {{ orderStore.orders().length === 1 ? 'order' : 'orders' }}</span>
+          <button class="text-button refresh-orders" type="button" [disabled]="orderStore.loading()" (click)="refreshOrders()">
+            {{ orderStore.loading() ? 'Refreshing…' : 'Refresh' }}
+          </button>
+        </div>
       </div>
 
       @if (orderStore.loading()) {
         <p class="account-feedback" role="status">Loading your orders…</p>
       } @else if (ordersError()) {
-        <p class="account-error" role="alert">{{ ordersError() }}</p>
+        <div class="orders-error">
+          <p class="account-error" role="alert">{{ ordersError() }}</p>
+          <button class="text-button" type="button" (click)="refreshOrders()">Try again</button>
+        </div>
       } @else if (orderStore.orders().length === 0) {
         <div class="empty-orders">
           <span aria-hidden="true">↗</span>
@@ -48,7 +56,8 @@
               <header class="order-card-header">
                 <div>
                   <p class="order-number">ORDER {{ order.id.slice(0, 8).toUpperCase() }}</p>
-                  <time>{{ order.createdAt | date:'mediumDate' }}</time>
+                  <time [attr.datetime]="order.createdAt">{{ order.createdAt | date:'mediumDate' }}</time>
+                  <span class="order-item-count">{{ order.items.length }} {{ order.items.length === 1 ? 'item' : 'items' }}</span>
                 </div>
                 <span class="order-status">{{ order.status }}</span>
               </header>

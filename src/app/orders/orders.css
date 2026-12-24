@@ -29,7 +29,13 @@
 .orders-panel { margin-top: 24px; border: 1px solid #e8e7e1; }
 .orders-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 21px 23px; border-bottom: 1px solid #e8e7e1; }
 .orders-panel-heading h2 { margin: 6px 0 0; font-family: Georgia, 'Times New Roman', serif; font-size: 23px; font-weight: 400; }
-.orders-panel-heading > span { color: #85867e; font-size: 10px; }
+.orders-panel-actions { display: flex; align-items: center; gap: 17px; }
+.orders-panel-actions > span { color: #85867e; font-size: 10px; }
+.refresh-orders { font-size: 10px; }
+.refresh-orders:disabled { cursor: wait; opacity: .6; }
+.orders-error { padding: 20px 23px; }
+.orders-error .account-error { margin-bottom: 9px; }
+.orders-error > button { font-size: 10px; }
 .empty-orders { display: flex; min-height: 245px; flex-direction: column; align-items: center; justify-content: center; padding: 28px 16px; text-align: center; }
 .empty-orders > span { color: #929982; font-size: 28px; }
 .empty-orders h3 { margin: 12px 0 7px; font-family: Georgia, 'Times New Roman', serif; font-size: 19px; font-weight: 400; }
@@ -42,6 +48,7 @@
 .order-card-header, .order-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .order-number { margin: 0 0 5px; color: #51564b; font-size: 9px; font-weight: 600; letter-spacing: .07em; }
 .order-card-header time { color: #888a82; font-size: 9px; }
+.order-item-count { margin-left: 11px; color: #888a82; font-size: 9px; }
 .order-status { padding: 6px 10px; border-radius: 20px; background: #edf0e8; color: #59614f; font-size: 9px; text-transform: capitalize; }
 .order-items { margin: 13px 0; }
 .order-item { display: grid; grid-template-columns: 55px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; }
@@ -66,6 +73,8 @@
   .account-panel { padding: 19px; }
   .account-welcome { padding: 17px; }
   .orders-panel-heading { padding: 17px; }
+  .orders-panel-actions { gap: 10px; }
+  .orders-error { padding: 17px; }
   .orders-list { padding: 0 15px; }
   .order-item { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 9px; }
   .order-item img { width: 48px; height: 62px; }
