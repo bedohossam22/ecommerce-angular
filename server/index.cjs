@@ -67,6 +67,7 @@ const app = express();
 const cookieName = 'atelier_session';
 const sessionLifetimeMs = 7 * 24 * 60 * 60 * 1000;
 const secureCookie = process.env.NODE_ENV === 'production';
+const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase() || null;
 
 app.disable('x-powered-by');
 app.use(helmet());
@@ -96,7 +97,12 @@ function sessionToken(request) {
 }
 
 function publicUser(row) {
-  return { id: row.id, name: row.name, email: row.email };
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    isAdmin: Boolean(adminEmail) && row.email.toLowerCase() === adminEmail,
+  };
 }
 
 function requireAuth(request, response, next) {
@@ -117,6 +123,16 @@ function requireAuth(request, response, next) {
   }
   request.user = publicUser(user);
   request.sessionHash = tokenHash;
+  return next();
+}
+
+function requireAdmin(request, response, next) {
+  if (!adminEmail) {
+    return response.status(503).json({ message: 'Admin access is not configured.' });
+  }
+  if (request.user.email.toLowerCase() !== adminEmail) {
+    return response.status(403).json({ message: 'You do not have permission to view customers.' });
+  }
   return next();
 }
 
@@ -214,6 +230,29 @@ app.post('/api/auth/logout', requireAuth, (request, response) => {
   database.prepare('DELETE FROM sessions WHERE token_hash = ?').run(request.sessionHash);
   clearSessionCookie(response);
   return response.status(204).end();
+});
+
+app.get('/api/admin/customers', requireAuth, requireAdmin, (_request, response) => {
+  const rows = database.prepare(`
+    SELECT users.id, users.name, users.email, users.created_at,
+      COUNT(orders.id) AS order_count,
+      COALESCE(SUM(orders.subtotal), 0) AS total_spent,
+      MAX(orders.created_at) AS last_order_at
+    FROM users
+    LEFT JOIN orders ON orders.user_id = users.id
+    WHERE LOWER(users.email) != ?
+    GROUP BY users.id
+    ORDER BY users.created_at DESC
+  `).all(adminEmail);
+  return response.json(rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    joinedAt: row.created_at,
+    orderCount: row.order_count,
+    totalSpent: row.total_spent,
+    lastOrderAt: row.last_order_at,
+  })));
 });
 
 app.get('/api/orders', requireAuth, (request, response) => {

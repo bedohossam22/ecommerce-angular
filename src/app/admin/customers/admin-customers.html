@@ -1,0 +1,190 @@
+@if (checkingSession()) {
+  <main class="admin-state-page">
+    <p role="status">Checking your admin session...</p>
+  </main>
+} @else if (auth.user()?.isAdmin) {
+  <div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+      <a class="admin-brand" routerLink="/">atelier<span>.</span><small>ADMIN</small></a>
+      <p class="sidebar-label">WORKSPACE</p>
+      <a class="sidebar-link active" routerLink="/admin/customers" aria-current="page">
+        <span class="nav-mark" aria-hidden="true">C</span>
+        My Customers
+      </a>
+      <a class="sidebar-link store-link" routerLink="/">
+        <span class="nav-mark" aria-hidden="true">↗</span>
+        Back to storefront
+      </a>
+      <div class="sidebar-user">
+        <span class="user-avatar">{{ initials(auth.user()?.name ?? '') }}</span>
+        <span><strong>{{ auth.user()?.name }}</strong><small>Administrator</small></span>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="breadcrumb"><span>Customers</span><span aria-hidden="true">/</span><strong>My Customers</strong></div>
+        <button class="sign-out-button" type="button" [disabled]="busy()" (click)="signOut()">Sign out</button>
+      </header>
+
+      <section class="customers-content" aria-labelledby="page-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">CUSTOMER RELATIONSHIPS</p>
+            <h1 id="page-title">My Customers</h1>
+            <p class="page-subtitle">A thoughtful view of the people who shop with Atelier.</p>
+          </div>
+          <button class="export-button" type="button" (click)="exportCustomers()">
+            <span aria-hidden="true">↓</span> Export list
+          </button>
+        </div>
+
+        <div class="customer-metrics" aria-label="Customer overview">
+          <article class="metric-card">
+            <span class="metric-icon total-icon" aria-hidden="true">C</span>
+            <div><p>Total customers</p><strong>{{ customerStore.customers().length }}</strong><small>Registered accounts</small></div>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon repeat-icon" aria-hidden="true">↻</span>
+            <div><p>Returning customers</p><strong>{{ returningCustomerCount() }}</strong><small>Placed more than one order</small></div>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon revenue-icon" aria-hidden="true">$</span>
+            <div><p>Lifetime revenue</p><strong>{{ totalRevenue() | currency:'USD':'symbol':'1.0-0' }}</strong><small>Across all customer orders</small></div>
+          </article>
+        </div>
+
+        @if (loadError()) {
+          <div class="message-banner" role="alert">
+            <span>{{ loadError() }}</span>
+            <button type="button" (click)="refreshCustomers()">Try again</button>
+          </div>
+        }
+
+        <section class="customer-panel" aria-labelledby="customer-list-title">
+          <div class="panel-heading">
+            <div>
+              <h2 id="customer-list-title">Customer list</h2>
+              <p>{{ filteredCustomers().length }} {{ filteredCustomers().length === 1 ? 'customer' : 'customers' }}</p>
+            </div>
+            <button class="refresh-button" type="button" [disabled]="customerStore.loading()" (click)="refreshCustomers()" aria-label="Refresh customer list">
+              <span aria-hidden="true">↻</span> Refresh
+            </button>
+          </div>
+
+          <div class="customer-toolbar">
+            <label class="customer-search">
+              <span aria-hidden="true">⌕</span>
+              <input type="search" placeholder="Search name or email" [value]="searchTerm()" (input)="onSearch($event)" aria-label="Search customers by name or email" />
+            </label>
+            <label class="filter-label">
+              <span>Show</span>
+              <select [value]="customerFilter()" (change)="onFilter($event)" aria-label="Filter customers">
+                <option value="all">All customers</option>
+                <option value="returning">Returning</option>
+                <option value="first-order">First order</option>
+                <option value="no-orders">No orders yet</option>
+              </select>
+            </label>
+          </div>
+
+          @if (customerStore.loading() && customerStore.customers().length === 0) {
+            <div class="list-state" role="status">Loading customer list...</div>
+          } @else if (filteredCustomers().length === 0) {
+            <div class="list-state">
+              <span class="empty-mark" aria-hidden="true">C</span>
+              <h3>No customers found</h3>
+              <p>{{ searchTerm() ? 'Try a different name or email.' : 'New customer accounts will appear here.' }}</p>
+            </div>
+          } @else {
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th scope="col">CUSTOMER</th><th scope="col">ORDERS</th><th scope="col">LIFETIME SPEND</th><th scope="col">LAST ORDER</th><th scope="col"><span class="visually-hidden">Customer details</span></th></tr>
+                </thead>
+                <tbody>
+                  @for (customer of filteredCustomers(); track customer.id) {
+                    <tr>
+                      <td>
+                        <div class="customer-identity">
+                          <span class="customer-avatar">{{ initials(customer.name) }}</span>
+                          <span class="identity-copy">
+                            <button class="customer-name" type="button" (click)="selectedCustomer.set(customer)">{{ customer.name }}</button>
+                            <a [href]="'mailto:' + customer.email">{{ customer.email }}</a>
+                          </span>
+                        </div>
+                      </td>
+                      <td><span class="order-count">{{ customer.orderCount }}</span><small>{{ customer.orderCount === 1 ? 'order' : 'orders' }}</small></td>
+                      <td class="spend-cell">{{ customer.totalSpent | currency:'USD':'symbol':'1.2-2' }}</td>
+                      <td>
+                        @if (customer.lastOrderAt) {
+                          <span class="last-order">{{ customer.lastOrderAt | date:'MMM d, y' }}</span>
+                        } @else {
+                          <span class="muted-value">No orders</span>
+                        }
+                      </td>
+                      <td><button class="details-button" type="button" (click)="selectedCustomer.set(customer)" [attr.aria-label]="'View ' + customer.name + ' details'">View</button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+        <p class="privacy-note">Customer information is private and only visible to authorized administrators.</p>
+      </section>
+    </main>
+
+    @if (selectedCustomer(); as customer) {
+      <div class="details-backdrop" (click)="selectedCustomer.set(null)" (keydown.escape)="selectedCustomer.set(null)">
+        <aside class="customer-details" role="dialog" aria-modal="true" aria-labelledby="details-title" (click)="$event.stopPropagation()">
+          <div class="details-heading">
+            <div><p class="eyebrow">CUSTOMER PROFILE</p><h2 id="details-title">Customer details</h2></div>
+            <button class="close-details" type="button" aria-label="Close customer details" (click)="selectedCustomer.set(null)">×</button>
+          </div>
+          <div class="details-profile">
+            <span class="details-avatar">{{ initials(customer.name) }}</span>
+            <h3>{{ customer.name }}</h3>
+            <a [href]="'mailto:' + customer.email">{{ customer.email }}</a>
+          </div>
+          <dl class="details-facts">
+            <div><dt>Customer since</dt><dd>{{ customer.joinedAt | date:'MMMM d, y' }}</dd></div>
+            <div><dt>Total orders</dt><dd>{{ customer.orderCount }}</dd></div>
+            <div><dt>Lifetime spend</dt><dd>{{ customer.totalSpent | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+            <div><dt>Last order</dt><dd>{{ customer.lastOrderAt ? (customer.lastOrderAt | date:'MMMM d, y') : 'No orders yet' }}</dd></div>
+          </dl>
+          <a class="email-customer" [href]="'mailto:' + customer.email">Email customer <span aria-hidden="true">→</span></a>
+        </aside>
+      </div>
+    }
+  </div>
+} @else if (auth.user()) {
+  <main class="admin-state-page">
+    <section class="access-card">
+      <p class="eyebrow">ADMIN ACCESS</p>
+      <h1>This account does not have access.</h1>
+      <p>Sign in with the administrator account configured for this store.</p>
+      <a class="back-link" routerLink="/">Return to Atelier</a>
+      <button class="sign-out-button" type="button" [disabled]="busy()" (click)="signOut()">Sign out</button>
+    </section>
+  </main>
+} @else {
+  <main class="admin-state-page">
+    <section class="login-card">
+      <a class="admin-brand" routerLink="/">atelier<span>.</span><small>ADMIN</small></a>
+      <p class="eyebrow">ATELIER ADMINISTRATION</p>
+      <h1>Welcome back.</h1>
+      <p class="login-intro">Sign in with your authorized administrator account to view your customers.</p>
+      @if (loginError()) { <p class="login-error" role="alert">{{ loginError() }}</p> }
+      <form (submit)="signIn($event)">
+        <label>Email address<input name="email" type="email" autocomplete="username" required /></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="login-submit" type="submit" [disabled]="busy()">
+          @if (busy()) { Signing in... } @else { Sign in }
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+      <a class="back-link" routerLink="/">Return to Atelier</a>
+    </section>
+  </main>
+}

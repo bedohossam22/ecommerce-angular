@@ -44,7 +44,12 @@ describe('Orders', () => {
       },
     };
     const auth = {
-      user: signal<User | null>({ id: 'user-1', name: 'Ari', email: 'ari@example.com' }),
+      user: signal<User | null>({
+        id: 'user-1',
+        name: 'Ari',
+        email: 'ari@example.com',
+        isAdmin: false,
+      }),
       restoreSession: async (): Promise<void> => {},
     };
 

@@ -10,8 +10,7 @@
 
 .Vod-Sectopn {
 	display: flex;
-	flex-direction: column;
-}
+	flex-direction: colum
 
 .hero-section {
 	display: grid;

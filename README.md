@@ -19,6 +19,12 @@ Open `http://localhost:4200/`. Angular proxies `/api` requests to the API at `ht
 
 Customers can create an account or sign in from **My account**. Sessions use an HttpOnly, SameSite cookie; passwords are salted and hashed with scrypt. Signed-in customers can place orders from the shopping bag and see only their own order history. Order prices are calculated from the server's product catalog data, not from client-submitted prices.
 
+## Admin customers
+
+Set `ADMIN_EMAIL` in the API server environment to the email address that should have administrator access. Create an account for that email through the storefront's **My account** section, then sign in at `http://localhost:4200/admin/customers`. The API checks this allowlist on every customer-list request; changing the email in the browser does not grant access. The administrator account is excluded from the customer list.
+
+For example, in PowerShell, set `$env:ADMIN_EMAIL = "admin@example.com"` before running `npm run start:api`. If the variable is unset, admin access remains disabled.
+
 This is a starter implementation: checkout records an order and subtotal only. It does not collect shipping details, process payments, or manage fulfillment. Deploy behind HTTPS and configure production operations, backups, and monitoring before using it for real customer orders.
 
 ## Code scaffolding

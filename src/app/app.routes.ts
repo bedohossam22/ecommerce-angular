@@ -1,3 +1,12 @@
 import { Routes } from '@angular/router';
+import { Storefront } from './storefront';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: '', component: Storefront, pathMatch: 'full' },
+  {
+    path: 'admin/customers',
+    loadComponent: () =>
+      import('./admin/customers/admin-customers').then((module) => module.AdminCustomers),
+  },
+  { path: '**', redirectTo: '' },
+];
