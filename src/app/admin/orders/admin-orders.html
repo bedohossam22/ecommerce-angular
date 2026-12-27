@@ -1,0 +1,177 @@
+@if (checkingSession()) {
+  <main class="admin-state-page">
+    <p role="status">Checking your admin session...</p>
+  </main>
+} @else if (auth.user()?.isAdmin) {
+  <div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+      <a class="admin-brand" routerLink="/">atelier<span>.</span><small>ADMIN</small></a>
+      <p class="sidebar-label">WORKSPACE</p>
+      <a class="sidebar-link" routerLink="/admin/customers">
+        <span class="nav-mark" aria-hidden="true">C</span>
+        My Customers
+      </a>
+      <a class="sidebar-link active" routerLink="/admin/orders" aria-current="page">
+        <span class="nav-mark" aria-hidden="true">O</span>
+        Order history
+      </a>
+      <a class="sidebar-link store-link" routerLink="/">
+        <span class="nav-mark" aria-hidden="true">↗</span>
+        Back to storefront
+      </a>
+      <div class="sidebar-user">
+        <span class="user-avatar">{{ initials(auth.user()?.name ?? '') }}</span>
+        <span><strong>{{ auth.user()?.name }}</strong><small>Administrator</small></span>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="breadcrumb"><span>Orders</span><span aria-hidden="true">/</span><strong>Order history</strong></div>
+        <button class="sign-out-button" type="button" [disabled]="busy()" (click)="signOut()">Sign out</button>
+      </header>
+
+      <section class="orders-content" aria-labelledby="page-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">FULFILLMENT OVERVIEW</p>
+            <h1 id="page-title">Order history</h1>
+            <p class="page-subtitle">Every customer order, together in one place.</p>
+          </div>
+        </div>
+
+        <div class="order-metrics" aria-label="Order overview">
+          <article class="metric-card">
+            <span class="metric-icon" aria-hidden="true">O</span>
+            <div><p>Total orders</p><strong>{{ orderStore.orders().length }}</strong><small>Customer purchases</small></div>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon revenue-icon" aria-hidden="true">$</span>
+            <div><p>Order revenue</p><strong>{{ totalRevenue() | currency:'USD':'symbol':'1.0-0' }}</strong><small>Across all listed orders</small></div>
+          </article>
+        </div>
+
+        @if (loadError()) {
+          <div class="message-banner" role="alert">
+            <span>{{ loadError() }}</span>
+            <button type="button" (click)="refreshOrders()">Try again</button>
+          </div>
+        }
+
+        <section class="order-panel" aria-labelledby="order-list-title">
+          <div class="panel-heading">
+            <div>
+              <h2 id="order-list-title">All orders</h2>
+              <p>{{ filteredOrders().length }} {{ filteredOrders().length === 1 ? 'order' : 'orders' }}</p>
+            </div>
+            <button class="refresh-button" type="button" [disabled]="orderStore.loading()" (click)="refreshOrders()" aria-label="Refresh orders">
+              <span aria-hidden="true">↻</span> Refresh
+            </button>
+          </div>
+
+          <div class="order-toolbar">
+            <label class="order-search">
+              <span aria-hidden="true">⌕</span>
+              <input type="search" placeholder="Search customer or order ID" [value]="searchTerm()" (input)="onSearch($event)" aria-label="Search orders by customer or order ID" />
+            </label>
+          </div>
+
+          @if (orderStore.loading() && orderStore.orders().length === 0) {
+            <div class="list-state" role="status">Loading order history...</div>
+          } @else if (filteredOrders().length === 0) {
+            <div class="list-state">
+              <span class="empty-mark" aria-hidden="true">O</span>
+              <h3>{{ searchTerm() ? 'No matching orders' : 'No orders yet' }}</h3>
+              <p>{{ searchTerm() ? 'Try a different customer name, email, or order ID.' : 'Customer orders will appear here once placed.' }}</p>
+            </div>
+          } @else {
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">ORDER</th><th scope="col">CUSTOMER</th><th scope="col">DATE</th>
+                    <th scope="col">ITEMS</th><th scope="col">TOTAL</th><th scope="col">STATUS</th>
+                    <th scope="col"><span class="visually-hidden">Order details</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (order of filteredOrders(); track order.id) {
+                    <tr>
+                      <td class="order-id">#{{ order.id.slice(0, 8).toUpperCase() }}</td>
+                      <td>
+                        <div class="customer-copy"><strong>{{ order.customerName }}</strong><a [href]="'mailto:' + order.customerEmail">{{ order.customerEmail }}</a></div>
+                      </td>
+                      <td class="order-date">{{ order.createdAt | date:'MMM d, y' }}</td>
+                      <td>{{ order.items.length }} {{ order.items.length === 1 ? 'item' : 'items' }}</td>
+                      <td class="order-total">{{ order.subtotal | currency:'USD':'symbol':'1.2-2' }}</td>
+                      <td><span class="order-status">{{ order.status }}</span></td>
+                      <td><button class="details-button" type="button" (click)="selectedOrder.set(order)" [attr.aria-label]="'View order ' + order.id">View</button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+        <p class="privacy-note">Order and customer details are visible only to authorized administrators.</p>
+      </section>
+    </main>
+
+    @if (selectedOrder(); as order) {
+      <div class="details-backdrop" (click)="selectedOrder.set(null)" (keydown.escape)="selectedOrder.set(null)">
+        <aside class="order-details" role="dialog" aria-modal="true" aria-labelledby="details-title" (click)="$event.stopPropagation()">
+          <div class="details-heading">
+            <div><p class="eyebrow">ORDER DETAILS</p><h2 id="details-title">#{{ order.id.slice(0, 8).toUpperCase() }}</h2></div>
+            <button class="close-details" type="button" aria-label="Close order details" (click)="selectedOrder.set(null)">×</button>
+          </div>
+          <div class="details-customer">
+            <span class="order-status">{{ order.status }}</span>
+            <h3>{{ order.customerName }}</h3>
+            <a [href]="'mailto:' + order.customerEmail">{{ order.customerEmail }}</a>
+            <time [attr.datetime]="order.createdAt">{{ order.createdAt | date:'MMMM d, y, h:mm a' }}</time>
+          </div>
+          <h3 class="items-heading">Items in this order</h3>
+          <div class="details-items">
+            @for (item of order.items; track item.productId) {
+              <article class="details-item">
+                <img [src]="item.imageUrl" [alt]="item.title" />
+                <div><strong>{{ item.title }}</strong><small>{{ item.brand }} · Qty {{ item.quantity }}</small></div>
+                <span>{{ item.price * item.quantity | currency:'USD':'symbol':'1.2-2' }}</span>
+              </article>
+            }
+          </div>
+          <div class="details-total"><span>Subtotal</span><strong>{{ order.subtotal | currency:'USD':'symbol':'1.2-2' }}</strong></div>
+        </aside>
+      </div>
+    }
+  </div>
+} @else if (auth.user()) {
+  <main class="admin-state-page">
+    <section class="access-card">
+      <p class="eyebrow">ADMIN ACCESS</p>
+      <h1>This account does not have access.</h1>
+      <p>Sign in with the administrator account configured for this store.</p>
+      <a class="back-link" routerLink="/">Return to Atelier</a>
+      <button class="sign-out-button" type="button" [disabled]="busy()" (click)="signOut()">Sign out</button>
+    </section>
+  </main>
+} @else {
+  <main class="admin-state-page">
+    <section class="login-card">
+      <a class="admin-brand" routerLink="/">atelier<span>.</span><small>ADMIN</small></a>
+      <p class="eyebrow">ATELIER ADMINISTRATION</p>
+      <h1>Welcome back.</h1>
+      <p class="login-intro">Sign in with your authorized administrator account to view order history.</p>
+      @if (loginError()) { <p class="login-error" role="alert">{{ loginError() }}</p> }
+      <form (submit)="signIn($event)">
+        <label>Email address<input name="email" type="email" autocomplete="username" required /></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="login-submit" type="submit" [disabled]="busy()">
+          @if (busy()) { Signing in... } @else { Sign in }
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+      <a class="back-link" routerLink="/">Return to Atelier</a>
+    </section>
+  </main>
+}

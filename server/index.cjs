@@ -131,7 +131,7 @@ function requireAdmin(request, response, next) {
     return response.status(503).json({ message: 'Admin access is not configured.' });
   }
   if (request.user.email.toLowerCase() !== adminEmail) {
-    return response.status(403).json({ message: 'You do not have permission to view customers.' });
+    return response.status(403).json({ message: 'You do not have permission to view admin data.' });
   }
   return next();
 }
@@ -252,6 +252,26 @@ app.get('/api/admin/customers', requireAuth, requireAdmin, (_request, response) 
     orderCount: row.order_count,
     totalSpent: row.total_spent,
     lastOrderAt: row.last_order_at,
+  })));
+});
+
+app.get('/api/admin/orders', requireAuth, requireAdmin, (_request, response) => {
+  const rows = database.prepare(`
+    SELECT orders.id, orders.status, orders.items_json, orders.subtotal, orders.created_at,
+      users.name AS customer_name, users.email AS customer_email
+    FROM orders
+    JOIN users ON users.id = orders.user_id
+    WHERE LOWER(users.email) != ?
+    ORDER BY orders.created_at DESC
+  `).all(adminEmail);
+  return response.json(rows.map((row) => ({
+    id: row.id,
+    status: row.status,
+    items: JSON.parse(row.items_json),
+    subtotal: row.subtotal,
+    createdAt: row.created_at,
+    customerName: row.customer_name,
+    customerEmail: row.customer_email,
   })));
 });
 
