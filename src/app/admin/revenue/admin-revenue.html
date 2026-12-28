@@ -1,0 +1,197 @@
+@if (checkingSession()) {
+  <main class="admin-state-page">
+    <p role="status">Checking your admin session...</p>
+  </main>
+} @else if (auth.user()?.isAdmin) {
+  <div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+      <a class="admin-brand" routerLink="/">atelier<span>.</span><small>ADMIN</small></a>
+      <p class="sidebar-label">WORKSPACE</p>
+      <a class="sidebar-link" routerLink="/admin/customers">
+        <span class="nav-mark" aria-hidden="true">C</span>
+        My Customers
+      </a>
+      <a class="sidebar-link active" routerLink="/admin/revenue" aria-current="page">
+        <span class="nav-mark" aria-hidden="true">$</span>
+        Revenue
+      </a>
+      <a class="sidebar-link" routerLink="/admin/orders">
+        <span class="nav-mark" aria-hidden="true">O</span>
+        Order history
+      </a>
+      <a class="sidebar-link store-link" routerLink="/">
+        <span class="nav-mark" aria-hidden="true">↗</span>
+        Back to storefront
+      </a>
+      <div class="sidebar-user">
+        <span class="user-avatar">{{ initials(auth.user()?.name ?? '') }}</span>
+        <span><strong>{{ auth.user()?.name }}</strong><small>Administrator</small></span>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="breadcrumb"><span>Analytics</span><span aria-hidden="true">/</span><strong>Revenue</strong></div>
+        <button class="sign-out-button" type="button" [disabled]="busy()" (click)="signOut()">Sign out</button>
+      </header>
+
+      <section class="revenue-content" aria-labelledby="page-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">STORE PERFORMANCE</p>
+            <h1 id="page-title">Revenue</h1>
+            <p class="page-subtitle">A clear picture of how your store is performing.</p>
+          </div>
+          <label class="range-select">
+            <span>Period</span>
+            <select [value]="range()" (change)="onRangeChange($event)" aria-label="Revenue period">
+              <option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="12m">Last 12 months</option>
+              <option value="all">All time</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="revenue-metrics" aria-label="Revenue overview">
+          <article class="metric-card featured-metric">
+            <span class="metric-icon revenue-icon" aria-hidden="true">$</span>
+            <div><p>Gross revenue</p><strong>{{ totalRevenue() | currency:'USD':'symbol':'1.2-2' }}</strong><small>{{ filteredOrders().length }} {{ filteredOrders().length === 1 ? 'order' : 'orders' }} in this period</small></div>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon order-icon" aria-hidden="true">O</span>
+            <div><p>Orders</p><strong>{{ filteredOrders().length }}</strong><small>Placed purchases</small></div>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon average-icon" aria-hidden="true">↗</span>
+            <div><p>Average order value</p><strong>{{ averageOrderValue() | currency:'USD':'symbol':'1.2-2' }}</strong><small>Revenue per order</small></div>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon units-icon" aria-hidden="true">□</span>
+            <div><p>Items sold</p><strong>{{ unitsSold() | number }}</strong><small>Units in placed orders</small></div>
+          </article>
+        </div>
+
+        @if (loadError()) {
+          <div class="message-banner" role="alert">
+            <span>{{ loadError() }}</span>
+            <button type="button" (click)="refreshOrders()">Try again</button>
+          </div>
+        }
+
+        <section class="revenue-chart-panel" aria-labelledby="chart-title">
+          <div class="panel-heading">
+            <div>
+              <h2 id="chart-title">Revenue over time</h2>
+              <p>Sales from placed orders · USD</p>
+            </div>
+            <button class="refresh-button" type="button" [disabled]="orderStore.loading()" (click)="refreshOrders()" aria-label="Refresh revenue data">
+              <span aria-hidden="true">↻</span> Refresh
+            </button>
+          </div>
+          @if (orderStore.loading() && orderStore.orders().length === 0) {
+            <div class="chart-state" role="status">Loading revenue data...</div>
+          } @else if (chartBuckets().length === 0) {
+            <div class="chart-state">
+              <span class="empty-mark" aria-hidden="true">$</span>
+              <h3>No sales yet</h3>
+              <p>Revenue will appear here when customers place orders.</p>
+            </div>
+          } @else {
+            <div class="chart-area" role="img" [attr.aria-label]="'Revenue chart, maximum ' + (chartMaximum() | currency:'USD':'symbol':'1.0-0')">
+              <div class="chart-y-axis" aria-hidden="true">
+                <span>{{ chartMaximum() | currency:'USD':'symbol':'1.0-0' }}</span>
+                <span>{{ chartMaximum() / 2 | currency:'USD':'symbol':'1.0-0' }}</span>
+                <span>$0</span>
+              </div>
+              <div class="chart-plot">
+                <div class="chart-guides" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="chart-bars">
+                  @for (bucket of chartBuckets(); track bucket.key) {
+                    <div class="chart-column" [attr.title]="bucket.fullLabel + ': ' + (bucket.revenue | currency:'USD':'symbol':'1.2-2')">
+                      <div class="bar-track"><span class="bar-fill" [style.height.%]="barHeight(bucket.revenue)"></span></div>
+                      <span class="bar-label">{{ bucket.label }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </section>
+
+        <div class="revenue-lists">
+          <section class="data-panel" aria-labelledby="products-title">
+            <div class="panel-heading">
+              <div><h2 id="products-title">Top products</h2><p>Ranked by sales revenue</p></div>
+            </div>
+            @if (topProducts().length) {
+              <div class="product-list">
+                @for (product of topProducts(); track product.id) {
+                  <article class="product-row">
+                    <span class="product-rank">{{ $index + 1 }}</span>
+                    <div class="product-copy"><strong>{{ product.title }}</strong><small>{{ product.quantity }} {{ product.quantity === 1 ? 'unit' : 'units' }} sold</small></div>
+                    <strong class="product-revenue">{{ product.revenue | currency:'USD':'symbol':'1.2-2' }}</strong>
+                  </article>
+                }
+              </div>
+            } @else {
+              <p class="panel-empty">Product sales will appear here once orders are placed.</p>
+            }
+          </section>
+
+          <section class="data-panel" aria-labelledby="recent-orders-title">
+            <div class="panel-heading">
+              <div><h2 id="recent-orders-title">Recent orders</h2><p>Latest purchases in this period</p></div>
+              <a class="text-link" routerLink="/admin/orders">View all <span aria-hidden="true">→</span></a>
+            </div>
+            @if (recentOrders().length) {
+              <div class="recent-order-list">
+                @for (order of recentOrders(); track order.id) {
+                  <article class="recent-order">
+                    <div class="recent-order-copy">
+                      <strong>{{ order.customerName }}</strong>
+                      <small>#{{ order.id.slice(0, 8).toUpperCase() }} · {{ order.createdAt | date:'MMM d, y' }}</small>
+                    </div>
+                    <strong>{{ order.subtotal | currency:'USD':'symbol':'1.2-2' }}</strong>
+                  </article>
+                }
+              </div>
+            } @else {
+              <p class="panel-empty">Recent orders will appear here.</p>
+            }
+          </section>
+        </div>
+        <p class="privacy-note">Revenue is calculated from placed order subtotals and is visible only to authorized administrators.</p>
+      </section>
+    </main>
+  </div>
+} @else if (auth.user()) {
+  <main class="admin-state-page">
+    <section class="access-card">
+      <p class="eyebrow">ADMIN ACCESS</p>
+      <h1>This account does not have access.</h1>
+      <p>Sign in with the administrator account configured for this store.</p>
+      <a class="back-link" routerLink="/">Return to Atelier</a>
+      <button class="sign-out-button" type="button" [disabled]="busy()" (click)="signOut()">Sign out</button>
+    </section>
+  </main>
+} @else {
+  <main class="admin-state-page">
+    <section class="login-card">
+      <a class="admin-brand" routerLink="/">atelier<span>.</span><small>ADMIN</small></a>
+      <p class="eyebrow">ATELIER ADMINISTRATION</p>
+      <h1>Welcome back.</h1>
+      <p class="login-intro">Sign in with your authorized administrator account to view store revenue.</p>
+      @if (loginError()) { <p class="login-error" role="alert">{{ loginError() }}</p> }
+      <form (submit)="signIn($event)">
+        <label>Email address<input name="email" type="email" autocomplete="username" required /></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="login-submit" type="submit" [disabled]="busy()">
+          @if (busy()) { Signing in... } @else { Sign in }
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+      <a class="back-link" routerLink="/">Return to Atelier</a>
+    </section>
+  </main>
+}

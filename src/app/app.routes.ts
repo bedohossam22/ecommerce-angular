@@ -13,5 +13,10 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./admin/orders/admin-orders').then((module) => module.AdminOrders),
   },
+  {
+    path: 'admin/revenue',
+    loadComponent: () =>
+      import('./admin/revenue/admin-revenue').then((module) => module.AdminRevenue),
+  },
   { path: '**', redirectTo: '' },
 ];

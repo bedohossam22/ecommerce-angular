@@ -11,6 +11,7 @@
 .Vod-Sectopn {
 	display: flex;
 	flex-direction: colum;
+	
 }
 .hero-section {
 	display: grid;
