@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminOrder } from '../../Models/admin-order';
+import { Order } from '../../Models/order';
 import { AuthService } from '../../state/auth.service';
 import { AdminOrdersService } from '../../state/admin-orders.service';
 
@@ -22,6 +23,15 @@ export class AdminOrders implements OnInit {
   protected readonly loadError = signal('');
   protected readonly searchTerm = signal('');
   protected readonly selectedOrder = signal<AdminOrder | null>(null);
+  protected readonly updatingOrderId = signal<string | null>(null);
+  protected readonly statusOptions: Order['status'][] = [
+    'placed',
+    'confirmed',
+    'processing',
+    'shipped',
+    'delivered',
+    'cancelled',
+  ];
 
   protected readonly filteredOrders = computed(() => {
     const search = this.searchTerm().trim().toLocaleLowerCase();
@@ -71,6 +81,23 @@ export class AdminOrders implements OnInit {
   protected async refreshOrders(): Promise<void> {
     this.loadError.set('');
     await this.loadOrders();
+  }
+
+  protected async updateStatus(order: AdminOrder, event: Event): Promise<void> {
+    const status = (event.target as HTMLSelectElement).value as Order['status'];
+    if (status === order.status) return;
+
+    this.updatingOrderId.set(order.id);
+    this.loadError.set('');
+    try {
+      const updated = await this.orderStore.updateStatus(order.id, status);
+      if (this.selectedOrder()?.id === order.id) this.selectedOrder.set(updated);
+    } catch (error) {
+      this.loadError.set(this.messageFor(error, 'We could not update the order status.'));
+      (event.target as HTMLSelectElement).value = order.status;
+    } finally {
+      this.updatingOrderId.set(null);
+    }
   }
 
   protected async signOut(): Promise<void> {

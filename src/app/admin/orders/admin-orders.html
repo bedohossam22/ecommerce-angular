@@ -108,7 +108,19 @@
                       <td class="order-date">{{ order.createdAt | date:'MMM d, y' }}</td>
                       <td>{{ order.items.length }} {{ order.items.length === 1 ? 'item' : 'items' }}</td>
                       <td class="order-total">{{ order.subtotal | currency:'USD':'symbol':'1.2-2' }}</td>
-                      <td><span class="order-status">{{ order.status }}</span></td>
+                      <td>
+                        <select
+                          class="status-select"
+                          [value]="order.status"
+                          [disabled]="updatingOrderId() === order.id"
+                          (change)="updateStatus(order, $event)"
+                          [attr.aria-label]="'Update status for order ' + order.id"
+                        >
+                          @for (status of statusOptions; track status) {
+                            <option [value]="status">{{ status }}</option>
+                          }
+                        </select>
+                      </td>
                       <td><button class="details-button" type="button" (click)="selectedOrder.set(order)" [attr.aria-label]="'View order ' + order.id">View</button></td>
                     </tr>
                   }
@@ -129,7 +141,20 @@
             <button class="close-details" type="button" aria-label="Close order details" (click)="selectedOrder.set(null)">×</button>
           </div>
           <div class="details-customer">
-            <span class="order-status">{{ order.status }}</span>
+            <label class="details-status">
+              Order status
+              <select
+                class="status-select"
+                [value]="order.status"
+                [disabled]="updatingOrderId() === order.id"
+                (change)="updateStatus(order, $event)"
+                [attr.aria-label]="'Update status for order ' + order.id"
+              >
+                @for (status of statusOptions; track status) {
+                  <option [value]="status">{{ status }}</option>
+                }
+              </select>
+            </label>
             <h3>{{ order.customerName }}</h3>
             <a [href]="'mailto:' + order.customerEmail">{{ order.customerEmail }}</a>
             <time [attr.datetime]="order.createdAt">{{ order.createdAt | date:'MMMM d, y, h:mm a' }}</time>

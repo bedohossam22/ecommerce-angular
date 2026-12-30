@@ -12,7 +12,7 @@ export interface OrderItem {
 
 export interface Order {
   id: string;
-  status: 'placed';
+  status: 'placed' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
   items: OrderItem[];
   subtotal: number;
   createdAt: string;

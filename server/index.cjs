@@ -275,6 +275,36 @@ app.get('/api/admin/orders', requireAuth, requireAdmin, (_request, response) => 
   })));
 });
 
+const orderStatuses = new Set(['placed', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled']);
+
+app.patch('/api/admin/orders/:id/status', requireAuth, requireAdmin, (request, response) => {
+  const { id } = request.params;
+  const status = request.body?.status;
+  if (typeof id !== 'string' || id.length > 100 || !orderStatuses.has(status)) {
+    return response.status(400).json({ message: 'Choose a valid order status.' });
+  }
+
+  const existing = database.prepare(`
+    SELECT orders.id, orders.status, orders.items_json, orders.subtotal, orders.created_at,
+      users.name AS customer_name, users.email AS customer_email
+    FROM orders
+    JOIN users ON users.id = orders.user_id
+    WHERE orders.id = ?
+  `).get(id);
+  if (!existing) return response.status(404).json({ message: 'Order not found.' });
+
+  database.prepare('UPDATE orders SET status = ? WHERE id = ?').run(status, id);
+  return response.json({
+    id: existing.id,
+    status,
+    items: JSON.parse(existing.items_json),
+    subtotal: existing.subtotal,
+    createdAt: existing.created_at,
+    customerName: existing.customer_name,
+    customerEmail: existing.customer_email,
+  });
+});
+
 app.get('/api/orders', requireAuth, (request, response) => {
   const rows = database.prepare(`
     SELECT id, status, items_json, subtotal, created_at
