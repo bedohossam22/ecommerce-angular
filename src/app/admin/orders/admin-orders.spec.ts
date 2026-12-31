@@ -13,7 +13,7 @@ describe('AdminOrders', () => {
     const orders = signal<AdminOrder[]>([
       {
         id: 'order-12345678',
-        status: 'placed',
+        status: 'delivered',
         items: [{
           productId: 'product-1',
           brand: 'Atelier',
@@ -67,6 +67,7 @@ describe('AdminOrders', () => {
 
     const fixture = TestBed.createComponent(AdminOrders);
     fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
     await fixture.whenStable();
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
@@ -84,5 +85,16 @@ describe('AdminOrders', () => {
 
     expect(element.textContent).toContain('Jordan Lee');
     expect(element.textContent).not.toContain('Ari Parker');
+
+    const statusFilter = element.querySelector<HTMLSelectElement>('[aria-label="Filter orders by status"]');
+    if (!statusFilter) throw new Error('Order status filter was not rendered.');
+    search.value = '';
+    search.dispatchEvent(new Event('input'));
+    statusFilter.value = 'delivered';
+    statusFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(element.textContent).not.toContain('Jordan Lee');
+    expect(element.textContent).toContain('Ari Parker');
   });
 });

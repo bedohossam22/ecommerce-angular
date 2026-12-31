@@ -15,6 +15,7 @@ import { AdminOrdersService } from '../../state/admin-orders.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminOrders implements OnInit {
+  protected readonly pageSize = 10;
   protected readonly auth = inject(AuthService);
   protected readonly orderStore = inject(AdminOrdersService);
   protected readonly checkingSession = signal(true);
@@ -22,6 +23,8 @@ export class AdminOrders implements OnInit {
   protected readonly loginError = signal('');
   protected readonly loadError = signal('');
   protected readonly searchTerm = signal('');
+  protected readonly statusFilter = signal<Order['status'] | 'all'>('all');
+  protected readonly currentPage = signal(1);
   protected readonly selectedOrder = signal<AdminOrder | null>(null);
   protected readonly updatingOrderId = signal<string | null>(null);
   protected readonly statusOptions: Order['status'][] = [
@@ -35,12 +38,29 @@ export class AdminOrders implements OnInit {
 
   protected readonly filteredOrders = computed(() => {
     const search = this.searchTerm().trim().toLocaleLowerCase();
-    return this.orderStore.orders().filter((order) =>
-      !search ||
-      order.id.toLocaleLowerCase().includes(search) ||
-      order.customerName.toLocaleLowerCase().includes(search) ||
-      order.customerEmail.toLocaleLowerCase().includes(search),
-    );
+    const status = this.statusFilter();
+    return this.orderStore.orders().filter((order) => {
+      const matchesStatus = status === 'all' || order.status === status;
+      const matchesSearch =
+        !search ||
+        order.id.toLocaleLowerCase().includes(search) ||
+        order.customerName.toLocaleLowerCase().includes(search) ||
+        order.customerEmail.toLocaleLowerCase().includes(search);
+      return matchesStatus && matchesSearch;
+    });
+  });
+
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.filteredOrders().length / this.pageSize)),
+  );
+
+  protected readonly pageNumbers = computed(() =>
+    Array.from({ length: this.totalPages() }, (_, index) => index + 1),
+  );
+
+  protected readonly paginatedOrders = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.filteredOrders().slice(start, start + this.pageSize);
   });
 
   protected readonly totalRevenue = computed(() =>
@@ -76,6 +96,22 @@ export class AdminOrders implements OnInit {
 
   protected onSearch(event: Event): void {
     this.searchTerm.set((event.target as HTMLInputElement).value);
+    this.currentPage.set(1);
+  }
+
+  protected onStatusFilter(event: Event): void {
+    this.statusFilter.set((event.target as HTMLSelectElement).value as Order['status'] | 'all');
+    this.currentPage.set(1);
+  }
+
+  protected clearFilters(): void {
+    this.searchTerm.set('');
+    this.statusFilter.set('all');
+    this.currentPage.set(1);
+  }
+
+  protected goToPage(page: number): void {
+    this.currentPage.set(Math.min(Math.max(page, 1), this.totalPages()));
   }
 
   protected async refreshOrders(): Promise<void> {
@@ -135,6 +171,7 @@ export class AdminOrders implements OnInit {
   }
 
   private async loadOrders(): Promise<void> {
+    this.currentPage.set(1);
     try {
       await this.orderStore.load();
     } catch (error) {
