@@ -74,7 +74,7 @@
                         </article>
                     }
                 </div>
-                <div class="cart-summary"><p><span>Subtotal</span><strong>{{ cart.subtotal() | currency:'USD':'symbol':'1.2-2' }}</strong></p><small>Shipping and taxes are not included in this order record.</small><button class="dark-button checkout-button" type="button" [disabled]="checkoutBusy()" (click)="checkout()">@if (checkoutBusy()) { Placing order… } @else if (auth.user()) { Place order } @else { Sign in to place order } <span>→</span></button><button class="continue-shopping" type="button" (click)="cartOpen.set(false)">Continue shopping</button></div>
+                <div class="cart-summary"><p><span>Subtotal</span><strong>{{ cart.subtotal() | currency:'USD':'symbol':'1.2-2' }}</strong></p><small>Shipping and taxes are not included in this order record.</small><button class="dark-button checkout-button" type="button" [disabled]="checkoutBusy()" (click)="checkout()">@if (checkoutBusy()) { Opening secure checkout… } @else if (auth.user()) { Pay securely with Stripe } @else { Sign in to pay } <span>→</span></button><button class="continue-shopping" type="button" (click)="cartOpen.set(false)">Continue shopping</button></div>
             }
         </aside>
     </div>

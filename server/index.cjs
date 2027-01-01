@@ -6,6 +6,7 @@ const Database = require('better-sqlite3');
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const helmet = require('helmet');
+const Stripe = require('stripe');
 
 const scrypt = promisify(crypto.scrypt);
 const root = path.resolve(__dirname, '..');
@@ -36,10 +37,36 @@ database.exec(`
     status TEXT NOT NULL,
     items_json TEXT NOT NULL,
     subtotal REAL NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    payment_intent_id TEXT,
+    payment_status TEXT NOT NULL DEFAULT 'pending',
+    checkout_session_id TEXT UNIQUE
   );
   CREATE INDEX IF NOT EXISTS orders_user_date ON orders(user_id, created_at DESC);
+  CREATE TABLE IF NOT EXISTS payment_sessions (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    items_json TEXT NOT NULL,
+    subtotal REAL NOT NULL,
+    created_at TEXT NOT NULL
+  );
 `);
+
+for (const statement of [
+  'ALTER TABLE orders ADD COLUMN payment_intent_id TEXT',
+  "ALTER TABLE orders ADD COLUMN payment_status TEXT NOT NULL DEFAULT 'pending'",
+  'ALTER TABLE orders ADD COLUMN checkout_session_id TEXT UNIQUE',
+]) {
+  try {
+    database.prepare(statement).run();
+  } catch (error) {
+    if (!String(error.message).includes('duplicate column name')) throw error;
+  }
+}
+
+const stripe = process.env.STRIPE_SECRET_KEY
+  ? new Stripe(process.env.STRIPE_SECRET_KEY)
+  : null;
 
 function readProducts(file, category, department, prefix) {
   const source = JSON.parse(fs.readFileSync(path.join(root, 'src', 'Data', file), 'utf8'));
@@ -71,6 +98,72 @@ const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase() || null;
 
 app.disable('x-powered-by');
 app.use(helmet());
+
+app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), (request, response) => {
+  if (!stripe || !process.env.STRIPE_WEBHOOK_SECRET) {
+    return response.status(503).json({ message: 'Stripe webhook support is not configured.' });
+  }
+
+  let event;
+  try {
+    event = stripe.webhooks.constructEvent(
+      request.body,
+      request.headers['stripe-signature'],
+      process.env.STRIPE_WEBHOOK_SECRET,
+    );
+  } catch (error) {
+    return response.status(400).json({ message: `Webhook signature verification failed: ${error.message}` });
+  }
+
+  if (event.type !== 'checkout.session.completed') {
+    return response.json({ received: true });
+  }
+
+  const session = event.data.object;
+  if (session.payment_status !== 'paid') {
+    return response.status(400).json({ message: 'Incomplete Stripe checkout session.' });
+  }
+
+  const existing = database.prepare(
+    'SELECT id FROM orders WHERE checkout_session_id = ?',
+  ).get(session.id);
+  if (existing) return response.json({ received: true });
+
+  const paymentSession = database.prepare(`
+    SELECT user_id, items_json FROM payment_sessions WHERE id = ?
+  `).get(session.id);
+  if (!paymentSession) return response.status(404).json({ message: 'Payment session not found.' });
+
+  const orderItems = normalizeOrderItems(JSON.parse(paymentSession.items_json));
+  if (!orderItems) return response.status(400).json({ message: 'Invalid checkout items.' });
+
+  const order = {
+    id: crypto.randomUUID(),
+    status: 'placed',
+    items: orderItems,
+    subtotal: orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    createdAt: new Date().toISOString(),
+  };
+  database.prepare(`
+    INSERT INTO orders (
+      id, user_id, status, items_json, subtotal, created_at,
+      payment_intent_id, payment_status, checkout_session_id
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    order.id,
+    paymentSession.user_id,
+    order.status,
+    JSON.stringify(order.items),
+    order.subtotal,
+    order.createdAt,
+    session.payment_intent || null,
+    'paid',
+    session.id,
+  );
+  return response.json({ received: true });
+});
+
 app.use(express.json({ limit: '16kb' }));
 
 function setSessionCookie(response, token) {
@@ -140,6 +233,40 @@ function validEmail(value) {
   return typeof value === 'string' &&
     value.length <= 254 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+function normalizeOrderItems(items) {
+  if (!Array.isArray(items) || items.length < 1 || items.length > 30) return null;
+
+  const seen = new Set();
+  const orderItems = [];
+  for (const item of items) {
+    if (
+      !item ||
+      typeof item.productId !== 'string' ||
+      !Number.isInteger(item.quantity) ||
+      item.quantity < 1 ||
+      item.quantity > 100 ||
+      seen.has(item.productId)
+    ) {
+      return null;
+    }
+    const product = products.get(item.productId);
+    if (!product || item.quantity > product.stock) return null;
+    seen.add(item.productId);
+    orderItems.push({
+      productId: product.id,
+      brand: product.brand,
+      title: product.title,
+      imageUrl: product.imageUrl,
+      category: product.category,
+      department: product.department,
+      color: product.color,
+      price: product.price,
+      quantity: item.quantity,
+    });
+  }
+  return orderItems;
 }
 
 async function passwordHash(password, salt) {
@@ -230,6 +357,49 @@ app.post('/api/auth/logout', requireAuth, (request, response) => {
   database.prepare('DELETE FROM sessions WHERE token_hash = ?').run(request.sessionHash);
   clearSessionCookie(response);
   return response.status(204).end();
+});
+
+app.post('/api/payments/checkout-session', requireAuth, async (request, response) => {
+  if (!stripe) {
+    return response.status(503).json({ message: 'Card payments are not configured.' });
+  }
+
+  const items = normalizeOrderItems(request.body?.items);
+  if (!items) {
+    return response.status(400).json({ message: 'One or more order items are invalid.' });
+  }
+
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const session = await stripe.checkout.sessions.create({
+    mode: 'payment',
+    customer_email: request.user.email,
+    line_items: items.map((item) => ({
+      quantity: item.quantity,
+      price_data: {
+        currency: 'usd',
+        unit_amount: Math.round(item.price * 100),
+        product_data: {
+          name: item.title,
+          description: `${item.brand} · ${item.color}`,
+        },
+      },
+    })),
+    success_url: `${process.env.FRONTEND_URL || 'http://localhost:4200'}/?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${process.env.FRONTEND_URL || 'http://localhost:4200'}/?payment=cancelled`,
+  });
+
+  database.prepare(`
+    INSERT INTO payment_sessions (id, user_id, items_json, subtotal, created_at)
+    VALUES (?, ?, ?, ?, ?)
+  `).run(
+    session.id,
+    request.user.id,
+    JSON.stringify(items),
+    subtotal,
+    new Date().toISOString(),
+  );
+
+  return response.json({ url: session.url });
 });
 
 app.get('/api/admin/customers', requireAuth, requireAdmin, (_request, response) => {

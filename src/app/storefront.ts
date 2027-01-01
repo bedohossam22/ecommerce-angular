@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CurrencyPipe } from '@angular/common';
 import { Home } from './home/home';
@@ -6,7 +6,7 @@ import { Product } from './Models/product';
 import { Orders } from './orders/orders';
 import { AuthService } from './state/auth.service';
 import { CartStore } from './state/cart.store';
-import { OrdersService } from './state/orders.service';
+import { PaymentsService } from './state/payments.service';
 import { WishlistStore } from './state/wishlist.store';
 import { Wishlist } from './wishlist/wishlist';
 
@@ -17,16 +17,28 @@ import { Wishlist } from './wishlist/wishlist';
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Storefront {
+export class Storefront implements OnInit {
   protected readonly cart = inject(CartStore);
   protected readonly auth = inject(AuthService);
   protected readonly wishlist = inject(WishlistStore);
-  private readonly orderStore = inject(OrdersService);
+  private readonly payments = inject(PaymentsService);
   protected readonly searchTerm = signal('');
   protected readonly selectedCategory = signal('All');
   protected readonly cartOpen = signal(false);
   protected readonly checkoutBusy = signal(false);
   protected readonly toastMessage = signal('');
+
+  ngOnInit(): void {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('payment') === 'success') {
+      this.cart.clear();
+      this.toastMessage.set('Payment confirmed. Your order is being prepared.');
+      window.setTimeout(() => this.toastMessage.set(''), 4000);
+    } else if (params.get('payment') === 'cancelled') {
+      this.toastMessage.set('Payment was cancelled. Your bag is still saved.');
+      window.setTimeout(() => this.toastMessage.set(''), 4000);
+    }
+  }
 
   protected openProfile(): void {
     document.getElementById('profile')?.scrollIntoView({ behavior: 'smooth' });
@@ -62,16 +74,13 @@ export class Storefront {
 
     this.checkoutBusy.set(true);
     try {
-      const order = await this.orderStore.place(
+      const checkoutUrl = await this.payments.createCheckoutSession(
         this.cart.items().map((item) => ({
           productId: item.product.id,
           quantity: item.quantity,
         })),
       );
-      this.cart.clear();
-      this.cartOpen.set(false);
-      this.toastMessage.set(`Order ${order.id.slice(0, 8).toUpperCase()} placed successfully.`);
-      document.getElementById('profile')?.scrollIntoView({ behavior: 'smooth' });
+      window.location.assign(checkoutUrl);
     } catch (error) {
       this.toastMessage.set(this.messageFor(error));
     } finally {
